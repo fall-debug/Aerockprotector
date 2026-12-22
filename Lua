@@ -1,4 +1,5 @@
  -- AEROCK PROTECTOR // FIXED MOBILE EDITION (#CASPERLAB)
+-- AEROCK PROTECTOR // FIXED MOBILE EDITION (#CASPERLAB)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -8,14 +9,8 @@ local StarterGui = game:GetService("StarterGui")
 
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
-
-local TargetParent
-pcall(function()
-    if gethui then TargetParent = gethui() end
-end)
-if not TargetParent then
-    TargetParent = CoreGui or LocalPlayer:WaitForChild("PlayerGui")
-end
+local TargetParent = LocalPlayer:WaitForChild("PlayerGui")
+ 
 
 if TargetParent:FindFirstChild("AerockProtectorUI") then
     TargetParent.AerockProtectorUI:Destroy()
