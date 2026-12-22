@@ -1,48 +1,40 @@
--- AEROCK PROTECTOR // CONSOLE SURVIVAL EDITION (#CASPERLAB)
--- Inspired by RE Revelations / Evil Within Options Menu
--- Includes: Metatable Anti-Kick, Auto-Dodge, Anti-Fling, Desync, Hitbox, Fly, & FPS Boost
-
+ -- AEROCK PROTECTOR // FIXED MOBILE EDITION (#CASPERLAB)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local CoreGui = game:GetService("CoreGui")
 local TeleportService = game:GetService("TeleportService")
+local StarterGui = game:GetService("StarterGui")
 
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
-local TargetParent = (gethui and gethui()) or CoreGui
+
+local TargetParent
+pcall(function()
+    if gethui then TargetParent = gethui() end
+end)
+if not TargetParent then
+    TargetParent = CoreGui or LocalPlayer:WaitForChild("PlayerGui")
+end
 
 if TargetParent:FindFirstChild("AerockProtectorUI") then
     TargetParent.AerockProtectorUI:Destroy()
 end
 
--- ==========================================
--- 1. METATABLE ANTI-KICK & SPOOF SHIELD (OP)
--- ==========================================
-local antiKickEnabled = true
 pcall(function()
-    if hookmetamethod and getnamecallmethod then
-        local oldNamecall
-        oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-            local method = getnamecallmethod()
-            if antiKickEnabled and self == LocalPlayer and (method == "Kick" or method == "kick") then
-                return nil
-            end
-            return oldNamecall(self, ...)
-        end)
-    end
+    StarterGui:SetCore("SendNotification", {
+        Title = "AEROCK PROTECTOR",
+        Text = "Console UI Loaded (#CASPERLAB)",
+        Duration = 3
+    })
 end)
 
--- ==========================================
--- 2. GUI SETUP (CONSOLE SURVIVAL STYLE)
--- ==========================================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "AerockProtectorUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = TargetParent
 
--- Floating Toggle Button saat Minimize [AEROCK]
 local TogglePill = Instance.new("TextButton")
 TogglePill.Size = UDim2.new(0, 92, 0, 28)
 TogglePill.Position = UDim2.new(0.03, 0, 0.16, 0)
@@ -58,7 +50,6 @@ TogglePill.Active = true
 TogglePill.Draggable = true
 TogglePill.Parent = ScreenGui
 
--- Overlay Backdrop Gelap Transparan (Ala Console Menu)
 local MainOverlay = Instance.new("Frame")
 MainOverlay.Name = "MainOverlay"
 MainOverlay.Size = UDim2.new(0.86, 0, 0.84, 0)
@@ -71,7 +62,6 @@ MainOverlay.Active = true
 MainOverlay.Draggable = true
 MainOverlay.Parent = ScreenGui
 
--- Header Kiri Atas ("AEROCK PROTECTOR" + Subjudul)
 local HeaderTitle = Instance.new("TextLabel")
 HeaderTitle.Size = UDim2.new(0.6, 0, 0, 26)
 HeaderTitle.Position = UDim2.new(0, 18, 0, 10)
@@ -94,7 +84,6 @@ HeaderSub.TextSize = 10
 HeaderSub.TextXAlignment = Enum.TextXAlignment.Left
 HeaderSub.Parent = MainOverlay
 
--- Tombol Minimize [ _ ] & Close [ X ] di Kanan Atas
 local MinBtn = Instance.new("TextButton")
 MinBtn.Size = UDim2.new(0, 28, 0, 24)
 MinBtn.Position = UDim2.new(1, -68, 0, 12)
@@ -117,9 +106,6 @@ CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 CloseBtn.TextSize = 12
 CloseBtn.Parent = MainOverlay
 
--- ==========================================
--- 3. TOP TAB BAR DENGAN [L1] & [R1] (ALA CONSOLE)
--- ==========================================
 local TabStrip = Instance.new("Frame")
 TabStrip.Size = UDim2.new(1, -36, 0, 38)
 TabStrip.Position = UDim2.new(0, 18, 0, 54)
@@ -160,7 +146,6 @@ TabGrid.CellSize = UDim2.new(0.25, -4, 1, 0)
 TabGrid.CellPadding = UDim2.new(0, 4, 0, 0)
 TabGrid.Parent = TabHolder
 
--- Garis Merah Pembatas Bawah Tab
 local TabLine = Instance.new("Frame")
 TabLine.Size = UDim2.new(1, -36, 0, 2)
 TabLine.Position = UDim2.new(0, 18, 0, 92)
@@ -168,9 +153,6 @@ TabLine.BackgroundColor3 = Color3.fromRGB(185, 25, 25)
 TabLine.BorderSizePixel = 0
 TabLine.Parent = MainOverlay
 
--- ==========================================
--- 4. AREA DAFTAR SETTING (< VALUE > ROWS) & DESKRIPSI BAWAH
--- ==========================================
 local ListArea = Instance.new("ScrollingFrame")
 ListArea.Size = UDim2.new(1, -36, 1, -148)
 ListArea.Position = UDim2.new(0, 18, 0, 98)
@@ -186,7 +168,6 @@ local ListLayout = Instance.new("UIListLayout")
 ListLayout.Padding = UDim.new(0, 4)
 ListLayout.Parent = ListArea
 
--- Footer Description & Console Prompt ([O] BACK)
 local FooterBar = Instance.new("Frame")
 FooterBar.Size = UDim2.new(1, -36, 0, 40)
 FooterBar.Position = UDim2.new(0, 18, 1, -44)
@@ -214,9 +195,6 @@ BackBtn.TextColor3 = Color3.fromRGB(235, 65, 65)
 BackBtn.TextSize = 11
 BackBtn.Parent = FooterBar
 
--- ==========================================
--- 5. SISTEM TAB & ROW SELECTOR (< VALUE >)
--- ==========================================
 local tabNames = {"PROTECTOR", "COMBAT OP", "MOVEMENT", "SYSTEM"}
 local currentTabIdx = 1
 local tabButtons = {}
@@ -256,7 +234,6 @@ local function renderTab(idx)
         Row.BorderSizePixel = 0
         Row.Parent = ListArea
 
-        -- Highlight Merah di Kiri & Bawah saat Row dipilih
         local RowLabel = Instance.new("TextButton")
         RowLabel.Size = UDim2.new(0.55, 0, 1, 0)
         RowLabel.Position = UDim2.new(0, 10, 0, 0)
@@ -268,7 +245,6 @@ local function renderTab(idx)
         RowLabel.TextXAlignment = Enum.TextXAlignment.Left
         RowLabel.Parent = Row
 
-        -- Kontrol Panah < VALUE > di Kanan
         local RightBox = Instance.new("Frame")
         RightBox.Size = UDim2.new(0.42, -8, 1, -4)
         RightBox.Position = UDim2.new(0.58, 0, 0, 2)
@@ -291,7 +267,7 @@ local function renderTab(idx)
         ValText.BackgroundTransparency = 1
         ValText.Font = Enum.Font.GothamBold
         ValText.Text = tostring(item.options[item.currentIdx])
-        ValText.TextColor3 = (item.options[item.currentIdx] == "ON" or item.options[item.currentIdx] == "ACTIVE")
+        ValText.TextColor3 = (item.options[item.currentIdx] == "ON")
             and Color3.fromRGB(245, 70, 70) or Color3.fromRGB(235, 235, 240)
         ValText.TextSize = 11
         ValText.Parent = RightBox
@@ -324,7 +300,7 @@ local function renderTab(idx)
             if item.currentIdx < 1 then item.currentIdx = #item.options end
             local val = item.options[item.currentIdx]
             ValText.Text = tostring(val)
-            ValText.TextColor3 = (val == "ON" or val == "ACTIVE" or (type(val) == "number" and val > 16))
+            ValText.TextColor3 = (val == "ON" or (type(val) == "number" and val > 16))
                 and Color3.fromRGB(255, 220, 120) or Color3.fromRGB(235, 235, 240)
             item.callback(val)
         end
@@ -347,10 +323,7 @@ for i, name in ipairs(tabNames) do
     tBtn.TextSize = 11
     tBtn.Parent = TabHolder
     tabButtons[i] = tBtn
-
-    tBtn.MouseButton1Click:Connect(function()
-        renderTab(i)
-    end)
+    tBtn.MouseButton1Click:Connect(function() renderTab(i) end)
 end
 
 L1Badge.MouseButton1Click:Connect(function()
@@ -365,9 +338,6 @@ R1Badge.MouseButton1Click:Connect(function()
     renderTab(nextIdx)
 end)
 
--- ==========================================
--- 6. LOGIKA FITUR PROTECTOR & COMBAT TER-OP
--- ==========================================
 local state = {
     antiFling = true,
     autoDodge = true,
@@ -381,129 +351,78 @@ local state = {
     flyMode = false
 }
 
--- Tab 1: PROTECTOR
 table.insert(tabData["PROTECTOR"], {
-    name = "Anti-Fling Shield",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
+    name = "Anti-Fling Shield", options = {"OFF", "ON"}, currentIdx = 2,
     desc = "Disables collisions from other players to block fling exploits.",
     callback = function(val) state.antiFling = (val == "ON") end
 })
-
 table.insert(tabData["PROTECTOR"], {
-    name = "Auto-Dodge Blink",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
+    name = "Auto-Dodge Blink", options = {"OFF", "ON"}, currentIdx = 2,
     desc = "Instantly blinks sideways if a high-velocity exploiter lunges at you.",
     callback = function(val) state.autoDodge = (val == "ON") end
 })
-
 table.insert(tabData["PROTECTOR"], {
-    name = "Anti-Void Recovery",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
+    name = "Anti-Void Recovery", options = {"OFF", "ON"}, currentIdx = 2,
     desc = "Teleports you back to safe ground if knocked below the map.",
     callback = function(val) state.antiVoid = (val == "ON") end
 })
 
-table.insert(tabData["PROTECTOR"], {
-    name = "Metatable Anti-Kick",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
-    desc = "Intercepts local client :Kick() calls via __namecall hook.",
-    callback = function(val) antiKickEnabled = (val == "ON") end
-})
-
--- Tab 2: COMBAT OP
 table.insert(tabData["COMBAT OP"], {
-    name = "Desync / Anti-Aim",
-    options = {"OFF", "ON"},
-    currentIdx = 1,
-    desc = "Jitters server-side CFrame replication to make your hitbox untouchable.",
+    name = "Desync / Anti-Aim", options = {"OFF", "ON"}, currentIdx = 1,
+    desc = "Jitters CFrame replication to make your hitbox hard to hit.",
     callback = function(val) state.desync = (val == "ON") end
 })
-
 table.insert(tabData["COMBAT OP"], {
-    name = "Hitbox Expander",
-    options = {2, 6, 10, 15, 22},
-    currentIdx = 1,
+    name = "Hitbox Expander", options = {2, 6, 10, 15, 22}, currentIdx = 1,
     desc = "Expands enemy HumanoidRootPart size locally for effortless hits.",
     callback = function(val) state.hitboxSize = val end
 })
-
 table.insert(tabData["COMBAT OP"], {
-    name = "Instant Interact (0s)",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
+    name = "Instant Interact (0s)", options = {"OFF", "ON"}, currentIdx = 2,
     desc = "Removes HoldDuration on all ProximityPrompts across the map.",
     callback = function(val) state.instantPrompt = (val == "ON") end
 })
 
--- Tab 3: MOVEMENT
 table.insert(tabData["MOVEMENT"], {
-    name = "Mobile Aero Fly",
-    options = {"OFF", "ON"},
-    currentIdx = 1,
+    name = "Mobile Aero Fly", options = {"OFF", "ON"}, currentIdx = 1,
     desc = "Smooth camera & thumbstick flight mode.",
     callback = function(val) state.flyMode = (val == "ON") end
 })
-
 table.insert(tabData["MOVEMENT"], {
-    name = "Phase Noclip",
-    options = {"OFF", "ON"},
-    currentIdx = 1,
+    name = "Phase Noclip", options = {"OFF", "ON"}, currentIdx = 1,
     desc = "Walk straight through walls, locked doors, and VIP barriers.",
     callback = function(val) state.noclip = (val == "ON") end
 })
-
 table.insert(tabData["MOVEMENT"], {
-    name = "WalkSpeed Multiplier",
-    options = {16, 32, 55, 85, 120},
-    currentIdx = 1,
+    name = "WalkSpeed Multiplier", options = {16, 32, 55, 85, 120}, currentIdx = 1,
     desc = "Overrides character movement speed.",
     callback = function(val) state.walkSpeed = val end
 })
-
 table.insert(tabData["MOVEMENT"], {
-    name = "Infinite Air Jump",
-    options = {"OFF", "ON"},
-    currentIdx = 2,
+    name = "Infinite Air Jump", options = {"OFF", "ON"}, currentIdx = 2,
     desc = "Allows unlimited jumping mid-air.",
     callback = function(val) state.infJump = (val == "ON") end
 })
 
--- Tab 4: SYSTEM
 table.insert(tabData["SYSTEM"], {
-    name = "Coral FPS Booster",
-    options = {"OFF", "ON"},
-    currentIdx = 1,
-    desc = "Strips heavy shadows, textures, and particles for max FPS.",
+    name = "Coral FPS Booster", options = {"OFF", "ON"}, currentIdx = 1,
+    desc = "Strips heavy shadows and particles for max FPS.",
     callback = function(val)
-        if val == "ON" then
-            Lighting.GlobalShadows = false
-            for _, v in ipairs(workspace:GetDescendants()) do
-                if v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled = false end
-            end
-        else
-            Lighting.GlobalShadows = true
+        Lighting.GlobalShadows = (val ~= "ON")
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled = (val ~= "ON") end
         end
     end
 })
-
 table.insert(tabData["SYSTEM"], {
-    name = "AFK 60 FPS Lock",
-    options = {"OFF", "ON"},
-    currentIdx = 1,
+    name = "AFK 60 FPS Lock", options = {"OFF", "ON"}, currentIdx = 1,
     desc = "Caps framerate to 60 FPS to prevent overheating while AFK.",
     callback = function(val)
         if setfpscap then setfpscap(val == "ON" and 60 or 240) end
     end
 })
-
 table.insert(tabData["SYSTEM"], {
-    name = "Rejoin Server",
-    options = {"READY", "EXECUTE"},
-    currentIdx = 1,
+    name = "Rejoin Server", options = {"READY", "EXECUTE"}, currentIdx = 1,
     desc = "Reconnects immediately to the current server instance.",
     callback = function(val)
         if val == "EXECUTE" then
@@ -512,9 +431,6 @@ table.insert(tabData["SYSTEM"], {
     end
 })
 
--- ==========================================
--- 7. RUNTIME LOOPS (PROTECTION + COMBAT + FLY)
--- ==========================================
 local lastSafePos = nil
 local lastDodge = 0
 local flyGyro, flyVel
@@ -531,19 +447,16 @@ RunService.Stepped:Connect(function()
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
 
-    -- Noclip
     if state.noclip and char then
         for _, p in ipairs(char:GetDescendants()) do
             if p:IsA("BasePart") and p.CanCollide then p.CanCollide = false end
         end
     end
 
-    -- WalkSpeed
     if hum and state.walkSpeed ~= 16 then
         hum.WalkSpeed = state.walkSpeed
     end
 
-    -- Anti-Void & Safe Position
     if hrp then
         if hrp.Position.Y > -30 and hum and hum.FloorMaterial ~= Enum.Material.Air then
             lastSafePos = hrp.CFrame
@@ -553,7 +466,6 @@ RunService.Stepped:Connect(function()
         end
     end
 
-    -- Player Loop: Anti-Fling, Auto-Dodge, Hitbox Expander
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= LocalPlayer and plr.Character then
             local pHrp = plr.Character:FindFirstChild("HumanoidRootPart")
@@ -563,9 +475,69 @@ RunService.Stepped:Connect(function()
                 end
             end
             if pHrp then
-                -- Hitbox Expander
                 if state.hitboxSize > 2 then
                     pHrp.Size = Vector3.new(state.hitboxSize, state.hitboxSize, state.hitboxSize)
                     pHrp.Transparency = 0.72
                     pHrp.CanCollide = false
-             
+                else
+                    pHrp.Size = Vector3.new(2, 2, 1)
+                    pHrp.Transparency = 1
+                end
+
+                if state.autoDodge and hrp and (tick() - lastDodge > 1.2) then
+                    local dist = (pHrp.Position - hrp.Position).Magnitude
+                    if dist < 16 and pHrp.AssemblyLinearVelocity.Magnitude > 85 then
+                        lastDodge = tick()
+                        hrp.CFrame = hrp.CFrame * CFrame.new(12, 2, 0)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+    if state.desync and hrp and not state.flyMode then
+        local orig = hrp.CFrame
+        hrp.CFrame = orig * CFrame.new(math.random(-3, 3), 0, math.random(-3, 3))
+        RunService.RenderStepped:Wait()
+        if hrp and hrp.Parent then hrp.CFrame = orig end
+    end
+
+    if state.flyMode and hrp and hum then
+        hum.PlatformStand = true
+        if not flyGyro or flyGyro.Parent ~= hrp then
+            flyGyro = Instance.new("BodyGyro", hrp)
+            flyGyro.P = 9e4
+            flyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        end
+        if not flyVel or flyVel.Parent ~= hrp then
+            flyVel = Instance.new("BodyVelocity", hrp)
+            flyVel.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        end
+        flyGyro.CFrame = Camera.CFrame
+        local moveDir = hum.MoveDirection
+        if moveDir.Magnitude > 0 then
+            local camLook = Camera.CFrame.LookVector
+            local camRight = Camera.CFrame.RightVector
+            local flatLook = Vector3.new(camLook.X, 0, camLook.Z).Unit
+            local flatRight = Vector3.new(camRight.X, 0, camRight.Z).Unit
+            local dir = (camLook * moveDir:Dot(flatLook)) + (camRight * moveDir:Dot(flatRight))
+            flyVel.Velocity = (dir.Magnitude > 0 and dir.Unit or Vector3.zero) * math.max(55, state.walkSpeed)
+        else
+            flyVel.Velocity = Vector3.zero
+        end
+    else
+        if flyGyro then flyGyro:Destroy() flyGyro = nil end
+        if flyVel then flyVel:Destroy() flyVel = nil end
+        if hum and hum.PlatformStand and not state.flyMode then hum.PlatformStand = false end
+    end
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+     
